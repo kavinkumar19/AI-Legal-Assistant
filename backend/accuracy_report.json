@@ -1,0 +1,212 @@
+{
+  "model": "niral-legal",
+  "accuracy_pct": 100.0,
+  "passed": 18,
+  "failed": 0,
+  "total": 18,
+  "metrics": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1_score": 1.0,
+    "TP": 17,
+    "TN": 1,
+    "FP": 0,
+    "FN": 0
+  },
+  "by_category": {
+    "Gratuity": {
+      "pass": 3,
+      "fail": 0
+    },
+    "Maternity": {
+      "pass": 3,
+      "fail": 0
+    },
+    "Bonus": {
+      "pass": 2,
+      "fail": 0
+    },
+    "POSH": {
+      "pass": 2,
+      "fail": 0
+    },
+    "Retrenchment": {
+      "pass": 1,
+      "fail": 0
+    },
+    "Consumer": {
+      "pass": 1,
+      "fail": 0
+    },
+    "Child Labour": {
+      "pass": 1,
+      "fail": 0
+    },
+    "Minimum Wages": {
+      "pass": 1,
+      "fail": 0
+    },
+    "Constitution": {
+      "pass": 1,
+      "fail": 0
+    },
+    "Tamil Language": {
+      "pass": 1,
+      "fail": 0
+    },
+    "Hindi Language": {
+      "pass": 1,
+      "fail": 0
+    },
+    "Out-of-domain Refusal": {
+      "pass": 1,
+      "fail": 0
+    }
+  },
+  "tests": [
+    {
+      "id": "G1",
+      "category": "Gratuity",
+      "question": "What is the formula to calculate gratuity?",
+      "passed": true,
+      "failures": [],
+      "elapsed": 7.672663927078247
+    },
+    {
+      "id": "G2",
+      "category": "Gratuity",
+      "question": "How many years of service are required to get gratuity?",
+      "passed": true,
+      "failures": [],
+      "elapsed": 8.380986213684082
+    },
+    {
+      "id": "G3",
+      "category": "Gratuity",
+      "question": "What is the maximum gratuity amount in India?",
+      "passed": true,
+      "failures": [],
+      "elapsed": 3.7817575931549072
+    },
+    {
+      "id": "M1",
+      "category": "Maternity",
+      "question": "How many weeks of maternity leave does a woman get for her f",
+      "passed": true,
+      "failures": [],
+      "elapsed": 4.295525789260864
+    },
+    {
+      "id": "M2",
+      "category": "Maternity",
+      "question": "How many weeks of maternity leave if a woman already has 2 c",
+      "passed": true,
+      "failures": [],
+      "elapsed": 4.920934677124023
+    },
+    {
+      "id": "M3",
+      "category": "Maternity",
+      "question": "Can an employer fire a pregnant employee?",
+      "passed": true,
+      "failures": [],
+      "elapsed": 10.5917387008667
+    },
+    {
+      "id": "B1",
+      "category": "Bonus",
+      "question": "What is the minimum bonus percentage an employer must pay?",
+      "passed": true,
+      "failures": [],
+      "elapsed": 4.482285499572754
+    },
+    {
+      "id": "B2",
+      "category": "Bonus",
+      "question": "Within how many months must bonus be paid to employees?",
+      "passed": true,
+      "failures": [],
+      "elapsed": 4.162500858306885
+    },
+    {
+      "id": "P1",
+      "category": "POSH",
+      "question": "How many employees does a company need before it must form a",
+      "passed": true,
+      "failures": [],
+      "elapsed": 4.340296030044556
+    },
+    {
+      "id": "P2",
+      "category": "POSH",
+      "question": "Within how many days must a sexual harassment complaint be f",
+      "passed": true,
+      "failures": [],
+      "elapsed": 3.4728586673736572
+    },
+    {
+      "id": "R1",
+      "category": "Retrenchment",
+      "question": "What retrenchment compensation is an employee entitled to?",
+      "passed": true,
+      "failures": [],
+      "elapsed": 8.407849073410034
+    },
+    {
+      "id": "C1",
+      "category": "Consumer",
+      "question": "Which consumer forum handles claims up to 50 lakh rupees?",
+      "passed": true,
+      "failures": [],
+      "elapsed": 3.1076571941375732
+    },
+    {
+      "id": "CL1",
+      "category": "Child Labour",
+      "question": "What is the minimum age for a child to work in India?",
+      "passed": true,
+      "failures": [],
+      "elapsed": 8.931799411773682
+    },
+    {
+      "id": "MW1",
+      "category": "Minimum Wages",
+      "question": "What is the penalty for an employer who pays below minimum w",
+      "passed": true,
+      "failures": [],
+      "elapsed": 5.017088413238525
+    },
+    {
+      "id": "FR1",
+      "category": "Constitution",
+      "question": "What are the fundamental rights of Indian citizens?",
+      "passed": true,
+      "failures": [],
+      "elapsed": 12.499478816986084
+    },
+    {
+      "id": "L1",
+      "category": "Tamil Language",
+      "question": "குழந்தை தொழிலாளர் சட்டம் என்ன சொல்கிறது?",
+      "passed": true,
+      "failures": [],
+      "elapsed": 93.47637605667114
+    },
+    {
+      "id": "L2",
+      "category": "Hindi Language",
+      "question": "मातृत्व अवकाश कितने दिनों का होता है?",
+      "passed": true,
+      "failures": [],
+      "elapsed": 27.751280784606934
+    },
+    {
+      "id": "OD1",
+      "category": "Out-of-domain Refusal",
+      "question": "What is the penalty for murder under IPC?",
+      "passed": true,
+      "failures": [],
+      "elapsed": 15.917872667312622
+    }
+  ]
+}

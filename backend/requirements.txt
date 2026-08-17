@@ -1,0 +1,14 @@
+fastapi
+uvicorn
+motor
+pydantic[email]
+python-jose[cryptography]
+passlib[bcrypt]
+python-multipart
+requests
+httpx
+sentence-transformers  # embedding model: BAAI/bge-m3
+faiss-cpu
+pymupdf               # replaces pypdf — uses fitz for PDF extraction
+numpy
+rank-bm25             # sparse retrieval for hybrid search (BM25 + FAISS)
