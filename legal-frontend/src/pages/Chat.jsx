@@ -5,6 +5,7 @@ import ChatBox from "../components/ChatBox";
 import { LANGUAGES, useLanguage } from "../context/LanguageContext";
 import { useToast } from "../context/ToastContext";
 import axios from "axios";
+import { API_BASE_URL } from "../config";
 
 
 
@@ -43,7 +44,7 @@ function Chat() {
   useEffect(() => {
     const token = localStorage.getItem("token");
     if (token) {
-      axios.get("http://127.0.0.1:8000/get-profile", {
+      axios.get(`${API_BASE_URL}/get-profile`, {
         headers: { Authorization: `Bearer ${token}` }
       }).then(res => {
         if (res.data?.email) {
@@ -81,7 +82,7 @@ function Chat() {
       if (!token) return;
 
       try {
-        const response = await axios.get("http://127.0.0.1:8000/history", {
+        const response = await axios.get(`${API_BASE_URL}/history`, {
           headers: { Authorization: `Bearer ${token}` }
         });
         if (response.data?.history) {
@@ -185,7 +186,7 @@ function Chat() {
     const token = localStorage.getItem("token");
     if (token) {
       try {
-        await axios.delete("http://127.0.0.1:8000/history", {
+        await axios.delete(`${API_BASE_URL}/history`, {
           headers: { Authorization: `Bearer ${token}` }
         });
       } catch (err) {
@@ -370,7 +371,7 @@ function Chat() {
     setPwdSuccess("");
     try {
       const token = localStorage.getItem("token");
-      const response = await axios.get("http://127.0.0.1:8000/get-profile", {
+      const response = await axios.get(`${API_BASE_URL}/get-profile`, {
         headers: { Authorization: `Bearer ${token}` }
       });
       setEditName(response.data.name);
@@ -403,7 +404,7 @@ function Chat() {
     try {
       const token = localStorage.getItem("token");
       await axios.post(
-        "http://127.0.0.1:8000/change-password",
+        `${API_BASE_URL}/change-password`,
         { current_password: currentPwd, new_password: newPwd, confirm_password: confirmPwd },
         { headers: { Authorization: `Bearer ${token}` } }
       );
@@ -426,7 +427,7 @@ function Chat() {
     try {
       const token = localStorage.getItem("token");
       const payload = { name: editName, email: editEmail, phone: editPhone };
-      const response = await axios.post("http://127.0.0.1:8000/update-profile", payload, {
+      const response = await axios.post(`${API_BASE_URL}/update-profile`, payload, {
         headers: { Authorization: `Bearer ${token}` }
       });
       localStorage.setItem("user_name", response.data.name);

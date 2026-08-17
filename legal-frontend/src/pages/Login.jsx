@@ -4,6 +4,8 @@ import { useNavigate } from "react-router-dom";
 import { useLanguage, LANGUAGES } from "../context/LanguageContext";
 import axios from "axios";
 import { useToast } from "../context/ToastContext";
+import { API_BASE_URL } from "../config";
+
 function Login() {
     const navigate = useNavigate();
     const { t, selectedLang, setSelectedLang } = useLanguage();
@@ -17,7 +19,7 @@ function Login() {
     const handleSubmit = async (e) => {
         e.preventDefault();
         try {
-            const response = await axios.post("http://127.0.0.1:8000/login", { 
+            const response = await axios.post(`${API_BASE_URL}/login`, { 
                 email_or_phone: emailOrPhone, 
                 password 
             });

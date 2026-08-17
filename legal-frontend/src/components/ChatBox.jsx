@@ -197,7 +197,7 @@ const ChatBox = forwardRef(({ onSearch, restoreEntry }, ref) => {
     const formData = new FormData();
     formData.append("file", file);
     try {
-      const res = await axios.post("http://127.0.0.1:8000/upload", formData, {
+      const res = await axios.post(`${API_BASE_URL}/upload`, formData, {
         headers: { "Content-Type": "multipart/form-data" },
       });
       setAttachedFile({ name: res.data.filename, size: res.data.size_kb, uploading: false, error: null });
@@ -228,7 +228,7 @@ const ChatBox = forwardRef(({ onSearch, restoreEntry }, ref) => {
       const token = localStorage.getItem("token");
       const headers = token ? { Authorization: `Bearer ${token}` } : {};
       const response = await axios.post(
-        "http://127.0.0.1:8000/chat",
+        `${API_BASE_URL}/chat`,
         { question: q, language: selectedLang },
         { headers }
       );

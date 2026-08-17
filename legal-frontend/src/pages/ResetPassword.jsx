@@ -3,6 +3,7 @@ import Navbar from "../components/Navbar";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import axios from "axios";
 import { useToast } from "../context/ToastContext";
+import { API_BASE_URL } from "../config";
 
 function ResetPassword() {
     const navigate = useNavigate();
@@ -34,7 +35,7 @@ function ResetPassword() {
 
         setPwdLoading(true);
         try {
-            await axios.post("http://127.0.0.1:8000/forgot-password/reset-with-token", {
+            await axios.post(`${API_BASE_URL}/forgot-password/reset-with-token`, {
                 token: token,
                 new_password: newPassword,
                 confirm_password: confirmPassword

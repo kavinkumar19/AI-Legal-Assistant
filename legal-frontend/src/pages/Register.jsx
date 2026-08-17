@@ -5,6 +5,7 @@ import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import { useLanguage } from "../context/LanguageContext";
 import { useToast } from "../context/ToastContext";
+import { API_BASE_URL } from "../config";
 
 
 
@@ -36,7 +37,7 @@ function Register() {
 
 
         try {
-            await axios.post("http://127.0.0.1:8000/register", {
+            await axios.post(`${API_BASE_URL}/register`, {
                 name, email, phone, password
             });
             showToast(t("registerSuccess") || "Registration Successful", "success");

@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import Navbar from "../components/Navbar";
 import { useToast } from "../context/ToastContext";
 import axios from "axios";
+import { API_BASE_URL, APP_BASE_URL } from "../config";
 
 function ForgotPassword() {
     const { showToast } = useToast();
@@ -15,12 +16,12 @@ function ForgotPassword() {
         setRecoveryLink(null);
 
         try {
-            const response = await axios.post("http://127.0.0.1:8000/forgot-password/send-link", { email });
+            const response = await axios.post(`${API_BASE_URL}/forgot-password/send-link`, { email });
             showToast(response.data.message, "success");
             
             // For development purposes, display the mock link
             if (response.data.dev_token) {
-                setRecoveryLink(`http://localhost:5173/reset-password?token=${response.data.dev_token}`);
+                setRecoveryLink(`${APP_BASE_URL}/reset-password?token=${response.data.dev_token}`);
             }
         } catch (error) {
             // Display a generic error or the specific detail if provided
