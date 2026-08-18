@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.venv/
+env/
+.env
+.pytest_cache/
+
+# Project Specific Databases/Uploads
+backend/uploads/
+backend/vector_db/
+backend/training_data.jsonl
+
+# Node/Frontend
+node_modules/
+dist/
+legal-frontend/node_modules/
+legal-frontend/dist/
+legal-frontend/vercel.json
