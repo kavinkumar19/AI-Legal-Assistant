@@ -1,26 +1,57 @@
 import os
-import faiss
 import numpy as np
 import pickle
-from sentence_transformers import SentenceTransformer
+import httpx
 from rank_bm25 import BM25Okapi
 
-# ── Model Config ──────────────────────────────────────────────────────────────
-# Must match EMBED_MODEL_NAME in ingest.py exactly
-EMBED_MODEL_NAME = "BAAI/bge-m3"
-model = None
+# ── Embedding Config ──────────────────────────────────────────────────────────
+# Uses HuggingFace Inference API (free) on cloud deployments.
+# Falls back to local sentence-transformers if HF_API_TOKEN is not set.
+HF_API_TOKEN     = os.getenv("HF_API_TOKEN", "")
+EMBED_MODEL_NAME = os.getenv("EMBED_MODEL_NAME", "BAAI/bge-m3")
+HF_EMBED_URL     = f"https://api-inference.huggingface.co/models/{EMBED_MODEL_NAME}"
 
-os.environ["HF_HUB_OFFLINE"] = "1"
-os.environ["TRANSFORMERS_OFFLINE"] = "1"
+_local_model = None
 
-def get_embedding_model():
-    global model
-    if model is None:
+def _get_local_model():
+    """Load local sentence-transformers model (fallback when no HF_API_TOKEN)."""
+    global _local_model
+    if _local_model is None:
+        from sentence_transformers import SentenceTransformer
         try:
-            model = SentenceTransformer(EMBED_MODEL_NAME, local_files_only=True)
+            _local_model = SentenceTransformer(EMBED_MODEL_NAME, local_files_only=True)
         except Exception:
-            model = SentenceTransformer(EMBED_MODEL_NAME)
-    return model
+            _local_model = SentenceTransformer(EMBED_MODEL_NAME)
+    return _local_model
+
+def get_embedding(texts: list) -> np.ndarray:
+    """
+    Get embeddings for a list of texts.
+    Uses HuggingFace Inference API if HF_API_TOKEN is set,
+    otherwise falls back to local sentence-transformers.
+    """
+    if HF_API_TOKEN:
+        return _hf_api_embed(texts)
+    else:
+        model = _get_local_model()
+        return model.encode(texts, normalize_embeddings=True)
+
+def _hf_api_embed(texts: list) -> np.ndarray:
+    """Get embeddings from HuggingFace Inference API."""
+    headers = {"Authorization": f"Bearer {HF_API_TOKEN}"}
+    payload = {"inputs": texts, "options": {"wait_for_model": True}}
+    try:
+        response = httpx.post(HF_EMBED_URL, headers=headers, json=payload, timeout=60.0)
+        response.raise_for_status()
+        vectors = np.array(response.json(), dtype="float32")
+        # Normalize
+        norms = np.linalg.norm(vectors, axis=1, keepdims=True)
+        vectors = vectors / np.where(norms == 0, 1, norms)
+        return vectors
+    except Exception as e:
+        print(f"HF API embedding failed: {e}. Falling back to local model.")
+        model = _get_local_model()
+        return model.encode(texts, normalize_embeddings=True)
 
 # ── Paths ─────────────────────────────────────────────────────────────────────
 VECTOR_DB_DIR = os.path.join(os.path.dirname(__file__), "vector_db")
@@ -35,6 +66,7 @@ def load_vector_store():
     if not os.path.exists(INDEX_PATH) or not os.path.exists(DOCS_PATH):
         return None, None
     try:
+        import faiss
         index = faiss.read_index(INDEX_PATH)
         with open(DOCS_PATH, "rb") as f:
             docs = pickle.load(f)
@@ -57,9 +89,8 @@ def load_bm25():
 # ── Individual Retrievers ─────────────────────────────────────────────────────
 
 def faiss_search(query: str, docs: list, index, k: int = 10):
-    """Dense retrieval using FAISS + BGE-M3 embeddings."""
-    embed_model  = get_embedding_model()
-    query_vector = embed_model.encode([query], normalize_embeddings=True)
+    """Dense retrieval using FAISS + embeddings."""
+    query_vector = get_embedding([query])
     query_vector = np.array(query_vector).astype("float32")
 
     distances, indices = index.search(query_vector, k)
@@ -69,7 +100,7 @@ def faiss_search(query: str, docs: list, index, k: int = 10):
         if idx != -1 and idx < len(docs):
             results.append({
                 "doc":  docs[idx],
-                "rank": rank,          # 0-based rank (0 = best)
+                "rank": rank,
                 "idx":  int(idx)
             })
     return results
@@ -90,27 +121,13 @@ def bm25_search(query: str, docs: list, bm25: BM25Okapi, k: int = 10):
     return results
 
 # ── Score Fusion (Reciprocal Rank Fusion) ─────────────────────────────────────
-# RRF Score = Σ 1 / (k + rank)  where k=60 is a smoothing constant
-# Higher score = better result
 
 def reciprocal_rank_fusion(faiss_results, bm25_results, k_rrf: int = 60):
     """
     Combine FAISS and BM25 ranked lists using Reciprocal Rank Fusion.
-
-    Pipeline:
-        User Query
-              │
-         ┌────┴─────┐
-         │          │
-       FAISS       BM25
-         │          │
-         └────┬─────┘
-              │
-        Score Fusion (RRF)
-              │
-         Top Documents
+    RRF Score = Σ 1 / (k + rank)
     """
-    scores = {}  # doc_idx -> cumulative RRF score
+    scores = {}
 
     for result in faiss_results:
         idx = result["idx"]
@@ -127,30 +144,31 @@ def reciprocal_rank_fusion(faiss_results, bm25_results, k_rrf: int = 60):
 def hybrid_search(query: str, k: int = 3):
     """
     Hybrid retrieval: FAISS (dense) + BM25 (sparse) with RRF score fusion.
-
-    Returns top-k most relevant documents.
+    Returns top-k most relevant documents. Returns [] if index not found.
     """
     index, docs = load_vector_store()
     bm25        = load_bm25()
 
     if index is None or docs is None:
-        print("FAISS index not found. Run ingest.py first.")
+        print("FAISS index not found — running without vector context.")
         return []
 
-    # ── Step 1: Dense retrieval (FAISS) ──────────────────────────────────────
-    faiss_results = faiss_search(query, docs, index, k=min(10, len(docs)))
+    # Step 1: Dense retrieval (FAISS)
+    try:
+        faiss_results = faiss_search(query, docs, index, k=min(10, len(docs)))
+    except Exception as e:
+        print(f"FAISS search failed: {e}")
+        faiss_results = []
 
-    # ── Step 2: Sparse retrieval (BM25) ──────────────────────────────────────
+    # Step 2: Sparse retrieval (BM25)
     bm25_results = []
     if bm25 is not None:
         bm25_results = bm25_search(query, docs, bm25, k=min(10, len(docs)))
-    else:
-        print("BM25 index not found — falling back to FAISS only. Run ingest.py.")
 
-    # ── Step 3: Score Fusion (RRF) ────────────────────────────────────────────
+    # Step 3: Score Fusion (RRF)
     fused_scores = reciprocal_rank_fusion(faiss_results, bm25_results)
 
-    # ── Step 4: Rank and return top-k ────────────────────────────────────────
+    # Step 4: Rank and return top-k
     ranked_indices = sorted(fused_scores, key=fused_scores.get, reverse=True)[:k]
     return [docs[i] for i in ranked_indices]
 

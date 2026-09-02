@@ -2,7 +2,7 @@ from fastapi import APIRouter, HTTPException, Depends
 from typing import Optional
 from models import ChatQuery
 from vector_store import search_documents
-from ollama_client import generate_answer
+from groq_client import generate_answer
 from auth import get_current_user, get_optional_current_user
 from database import chat_history_collection
 from datetime import datetime

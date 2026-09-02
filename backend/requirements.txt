@@ -4,11 +4,17 @@ motor
 pydantic[email]
 python-jose[cryptography]
 passlib[bcrypt]
+bcrypt
 python-multipart
+python-dotenv
 requests
 httpx
-sentence-transformers  # embedding model: BAAI/bge-m3
-faiss-cpu
-pymupdf               # replaces pypdf — uses fitz for PDF extraction
 numpy
-rank-bm25             # sparse retrieval for hybrid search (BM25 + FAISS)
+rank-bm25             # sparse retrieval (BM25)
+faiss-cpu             # vector similarity search
+
+# ── Optional: only needed if running locally with sentence-transformers ──
+# Uncomment these lines for local development with the full embedding model:
+# sentence-transformers
+# torch
+# pymupdf
